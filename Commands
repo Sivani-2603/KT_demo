@@ -1,0 +1,45 @@
+admin@sonic:~$ cat /usr/share/sonic/device/$(sonic-cfggen-H-v DEVICE METADATA.localhost.platform)/default_sku
+
+2. admin@sonic~$ cd /usr/share/sonic/device/x86_64-otn-kvm_x86_64_4_asic-r0
+
+3 sudo vim default_sku
+
+Add below line
+
+msft_four_asic_vs 11
+
+4 admin@sonic~$ sudo rm -rf /etc/sonic/config_db*.json
+
+5 admin@sonic:~$ sudo reboot
+
+gnmi prerequisite commands:
+
+sudo openssl req -x509-new-newkey rsa:2048-nodes -sha256-days 999 \
+
+-subj "/CN=test.sonicfoundation.dev" \
+
+-addext "keyUsage = digitalSignature, keyEncipherment" \
+
+-addext "extendedKeyUsage = serverAuth, clientAuth" \
+
+out/etc/sonic/server_crt.pem-keyout /etc/sonic/server_key.pem
+
+sonic-db-cli CONFIG_DB hset "GNMI|certs" \
+
+server_crt"/etc/sonic/server_crt.pem" \
+
+server_key "/etc/sonic/server_key.pem" \
+
+ca crt"
+
+sudo systemctl restart gnmi
+
+sudo vi /etc/ssh/sshd_config
+
+HostKeyAlgorithms rsa-sha2-512,rsa-sha2-256,ssh-rsa, ecdsa-sha2-nistp256,ecdsa-sha2-nistp384, ecdsa-sha2-nistp521
+
+sudo systemctl restart sshd
+
+sudo systemctl start mgmt-framework.service
+
+scp -r sonic-admin@10.117.206.85:/home/sonic-admin/saranya/rollback/mdb-scripts/aps_mdb.py.
